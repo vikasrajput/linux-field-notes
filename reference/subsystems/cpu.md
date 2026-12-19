@@ -30,8 +30,8 @@ The CPU subsystem provides execution time to runnable threads. The scheduler dec
 CPU counts can describe different things: hardware cores, simultaneous-multithreading threads, virtual CPUs, online CPUs, and CPUs available to one workload.
 
 **Three useful commands/files:**
-- `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` — expand the overview in **Key Linux CPU #1**.
-- `nproc` — the calling workload's available count; see **Key Linux CPU #2**.
+- `lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE` — expand the overview in #1 in the table above.
+- `nproc` — the calling workload's available count; see #2 above.
 - `/sys/devices/system/cpu/online` — CPUs currently online in the guest.
 
 On virtual machines, the guest sees virtual CPUs, not necessarily the host's physical topology. A cgroup quota can also restrict CPU time without removing CPUs from the online list.
@@ -41,18 +41,18 @@ On virtual machines, the guest sees virtual CPUs, not necessarily the host's phy
 Interval samples and queues give complementary views of CPU activity. Per-CPU idle time, runnable work, and application latency tell different parts of the story. `iowait` estimates idle time while I/O is outstanding; it is not CPU busy time or a direct measure of device latency. On virtual machines, `steal` time can indicate time not provided by the hypervisor.
 
 **Three useful commands/files:**
-- `mpstat -P ALL 1` — per-CPU time by mode; see **Key Linux CPU #6**.
-- `pidstat -u -t 1` — find busy processes and threads; see **Key Linux CPU #7**.
+- `mpstat -P ALL 1` — per-CPU time by mode; see #6 above.
+- `pidstat -u -t 1` — find busy processes and threads; see #7 above.
 - `/proc/pressure/cpu` — CPU-pressure stall information where supported.
 
-Use `uptime` and `vmstat 1` from **Key Linux CPU #3 and #8** to relate load and runnable tasks to the interval measurements. A brief spike is different from sustained queueing and degraded response times.
+Use `uptime` and `vmstat 1` from #3 and #8 above to relate load and runnable tasks to the interval measurements. A brief spike is different from sustained queueing and degraded response times.
 
 ### 3. CPU quota and affinity
 
 A service can be constrained even when the host has idle CPUs. Check quota, allowed CPUs, and cgroup throttling before changing priorities or adding workers.
 
 **Three useful commands/files:**
-- `systemctl show UNIT -p CPUQuotaPerSecUSec -p AllowedCPUs` — configured service limits; see **Key Linux CPU #10**.
+- `systemctl show UNIT -p CPUQuotaPerSecUSec -p AllowedCPUs` — configured service limits; see #10 above.
 - `/proc/PID/cgroup` and the corresponding cgroup's `cpu.max` — locate the process's cgroup and inspect its quota (cgroup v2).
 - `cat /sys/fs/cgroup/GROUP/cpu.stat` — compare `nr_throttled` and `throttled_usec` over time.
 

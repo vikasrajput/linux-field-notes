@@ -23,7 +23,7 @@ A process is a running program with its own address space and resources. Its thr
 | 9 | `/proc/PID/limits` | A process's soft and hard resource limits, including open files and process-count limits. |
 | 10 | `systemctl show UNIT -p MainPID -p TasksCurrent -p TasksMax -p ControlGroup` | A service's main PID, task count, configured task limit, and cgroup path. |
 
-Replace `PID` with a current numeric process ID and `UNIT` with the actual service name, such as `example.service`. Use the tree in **Key Linux process #1** or the service's `MainPID` to identify a target. PIDs can disappear or be reused: verify the owner, command, and start time before acting.
+Replace `PID` with a current numeric process ID and `UNIT` with the actual service name, such as `example.service`. Use the tree in #1 in the table above or the service's `MainPID` to identify a target. PIDs can disappear or be reused: verify the owner, command, and start time before acting.
 
 ## From running programs to lifecycle and communication
 
@@ -32,7 +32,7 @@ Replace `PID` with a current numeric process ID and `UNIT` with the actual servi
 Ownership and parentage help distinguish an application's workers from unrelated programs. A process can create children with `fork()` or related interfaces, replace its program with `execve()`, and collect child exit status with `wait()` or related calls. Threads share a process but have individual thread IDs.
 
 **Three useful commands/files:**
-- `ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` — map users, parents, and workers; see **Key Linux process #1**.
+- `ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` — map users, parents, and workers; see #1 in the table above.
 - `ps -L -p PID -o pid,tid,psr,stat,pcpu,comm` — show a process's threads and their last CPU; `%CPU` is a lifetime average, not an interval sample.
 - `/proc/PID/exe` and `/proc/PID/cmdline` — identify the executable and its NUL-separated arguments; arguments are not trustworthy proof of identity and can expose secrets.
 
@@ -54,8 +54,8 @@ Tracing requires permission, can perturb timing, and may expose sensitive data. 
 Signals request an action; they do not all terminate a process, and successful delivery does not prove that shutdown completed. Prefer the application's shutdown interface or the service manager for managed services so supervision and dependent work are handled consistently.
 
 **Three useful commands/files:**
-- `kill -l` — list signal names; see **Key Linux process #6**. Prefer names over numeric signal values.
-- `/proc/PID/status` — inspect `SigPnd`, `ShdPnd`, `SigBlk`, `SigIgn`, and `SigCgt` for pending, blocked, ignored, or caught signals; see **Key Linux process #4**.
+- `kill -l` — list signal names; see #6 above. Prefer names over numeric signal values.
+- `/proc/PID/status` — inspect `SigPnd`, `ShdPnd`, `SigBlk`, `SigIgn`, and `SigCgt` for pending, blocked, ignored, or caught signals; see #4 above.
 - `kill -TERM -- PID` — **state-changing:** request termination of one verified process you own or are authorized to manage; allow cleanup time and confirm the application has stopped.
 
 Recheck the target's owner, command, and start time immediately before signaling; lookup and signaling still have a PID-reuse race. Avoid broad name-based termination. `SIGKILL` cannot be caught and prevents application cleanup; it is a last resort, not a normal shutdown method. Tasks in uninterruptible sleep may not exit until the wait completes. See [Boot and services](../domains/boot.md) for service supervision.
@@ -65,9 +65,9 @@ Recheck the target's owner, command, and start time immediately before signaling
 Identify the communication mechanism before choosing a tool. Pipes connect byte streams, sockets connect endpoints, and shared memory lets processes access the same memory region with separate synchronization. No single IPC listing covers all three.
 
 **Three useful commands/files:**
-- `ls -l /proc/PID/fd/` — find file descriptors such as `pipe:[inode]` and `socket:[inode]`; see **Key Linux process #5**. Matching pipe inode numbers can help identify peers.
-- `ss -xap` — inspect Unix-domain socket endpoints and permitted process details; see **Key Linux process #7**. Use `ss -tunap` for TCP/UDP endpoints.
-- `ipcs -a` — list System V IPC objects and owners; see **Key Linux process #8**. An allocated object is not proof of active communication or a leak.
+- `ls -l /proc/PID/fd/` — find file descriptors such as `pipe:[inode]` and `socket:[inode]`; see #5 above. Matching pipe inode numbers can help identify peers.
+- `ss -xap` — inspect Unix-domain socket endpoints and permitted process details; see #7 above. Use `ss -tunap` for TCP/UDP endpoints.
+- `ipcs -a` — list System V IPC objects and owners; see #8 above. An allocated object is not proof of active communication or a leak.
 
 `ipcs` does not list POSIX IPC objects. Named POSIX shared memory is normally exposed under `/dev/shm`; POSIX message queues are visible under `/dev/mqueue` when the mqueue filesystem is mounted. These views are namespace-dependent. For network sockets and routing, continue with [Networking](./networking.md).
 
@@ -76,8 +76,8 @@ Identify the communication mechanism before choosing a tool. Pipes connect byte 
 Available host resources do not guarantee that one workload can grow. Per-process limits and service/container controls can prevent new threads, processes, or descriptors even while the machine appears lightly loaded.
 
 **Three useful commands/files:**
-- `/proc/PID/limits` — inspect `Max processes` and `Max open files`; see **Key Linux process #9**. The Linux process-count limit is accounted per real user ID and counts threads, with privilege exceptions.
-- `systemctl show UNIT -p MainPID -p TasksCurrent -p TasksMax -p ControlGroup` — inspect a managed service's task scope and configured limit; see **Key Linux process #10**.
+- `/proc/PID/limits` — inspect `Max processes` and `Max open files`; see #9 above. The Linux process-count limit is accounted per real user ID and counts threads, with privilege exceptions.
+- `systemctl show UNIT -p MainPID -p TasksCurrent -p TasksMax -p ControlGroup` — inspect a managed service's task scope and configured limit; see #10 above.
 - `/proc/PID/cgroup` and its cgroup v2 `pids.current`, `pids.max`, and `pids.events` — locate the workload's cgroup, compare task count with its ceiling, and check whether limit hits accumulate.
 
 Resolve the cgroup path against the cgroup mount visible in your environment; a typical host mount is `/sys/fs/cgroup`. Ancestor cgroups can impose tighter task limits. `pids.max` counts tasks, including threads, rather than only process leaders. A failed creation attempt can also involve memory or system-wide limits, so correlate the application's error with [Memory management](./memory.md) and relevant logs.

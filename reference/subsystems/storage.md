@@ -32,9 +32,9 @@ Replace `DEVICE` with a verified block path and `UNIT` with an actual service na
 Start by distinguishing the visible disks, partitions, volumes, filesystems, and mounts. The same storage can appear through direct paths, multipath devices, logical volumes, or virtual-machine disks.
 
 **Three useful commands/files:**
-- `lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS,ROTA,TRAN,SERIAL` — map the block-device hierarchy; see **Key Linux storage #1**. Serial values can be sensitive and may be unavailable in virtual environments.
+- `lsblk -o NAME,PATH,TYPE,SIZE,FSTYPE,LABEL,UUID,MOUNTPOINTS,ROTA,TRAN,SERIAL` — map the block-device hierarchy; see #1 in the table above. Serial values can be sensitive and may be unavailable in virtual environments.
 - `ls -l /dev/disk/by-id/ /dev/disk/by-uuid/` — inspect stable udev links where available; see [Devices and drivers](./devices.md). Names and links depend on udev and the device type.
-- `blkid DEVICE` — verify an identified device's filesystem or partition signature and UUID; see **Key Linux storage #6**. `blkid` can require privileges and should not be used to infer identity from an unverified name.
+- `blkid DEVICE` — verify an identified device's filesystem or partition signature and UUID; see #6 above. `blkid` can require privileges and should not be used to infer identity from an unverified name.
 
 Do not assume `/dev/sd*`, NVMe node names, labels, or cloud disk names remain stable. Map the device into service ownership before removing, formatting, or changing it. The [devices subsystem](./devices.md) helps distinguish a missing driver or device node from a storage capacity or filesystem problem.
 
@@ -43,8 +43,8 @@ Do not assume `/dev/sd*`, NVMe node names, labels, or cloud disk names remain st
 Mounted filesystems account for a namespace, and each mount can have different capacity or behavior. Container views and bind mounts can hide host capacity or expose only a subset of the host filesystem.
 
 **Three useful commands/files:**
-- `findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS` — identify effective mounts and mount options; see **Key Linux storage #2**.
-- `df -hT -x tmpfs -x devtmpfs` — compare filesystem type, capacity, and use; see **Key Linux storage #3**. Repeated use on many mounts can hide bind or network filesystems.
+- `findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS` — identify effective mounts and mount options; see #2 above.
+- `df -hT -x tmpfs -x devtmpfs` — compare filesystem type, capacity, and use; see #3 above. Repeated use on many mounts can hide bind or network filesystems.
 - `df -ih TARGET` — inspect inode usage and capacity for a selected path; inode exhaustion can occur even with free bytes.
 
 For a mount target, compare `df`, `findmnt`, and `/proc/mounts`; mismatch can indicate stale mounts, namespace differences, bind mounts, or overlay/container storage. Filesystems can reserve blocks for privileged processes or metadata, so available bytes are not always the same as capacity visible to every application. `df -a` and network filesystem behavior vary.
@@ -54,7 +54,7 @@ For a mount target, compare `df`, `findmnt`, and `/proc/mounts`; mismatch can in
 Capacity issues often originate in application data, logs, caches, snapshots, or deleted files still held open. Directory usage can be misleading across mount boundaries and subvolumes.
 
 **Three useful commands/files:**
-- `du -xhd1 TARGET` — find large immediate directories while staying on the starting filesystem; see **Key Linux storage #4**.
+- `du -xhd1 TARGET` — find large immediate directories while staying on the starting filesystem; see #4 above.
 - `lsof +L1` — find open deleted files with held link counts; use a package-supported `lsof` and a verified scope.
 - `find TARGET -xdev -type f -printf '%s %p\n' | sort -nr | head -n 20` — identify large files on one filesystem; this combines tools and can expose file names or process data.
 
@@ -65,7 +65,7 @@ Use a bounded path and avoid following filesystems unless multiple targets are i
 Storage can pass through partitions, software RAID, encryption, LVM, thin pools, or filesystems layered on virtual disks. A filesystem appearing healthy does not establish that every underlying layer has capacity or redundancy.
 
 **Three useful commands/files:**
-- `lsblk -f` — inspect filesystem, UUID, and volume hierarchy; see **Key Linux storage #1**.
+- `lsblk -f` — inspect filesystem, UUID, and volume hierarchy; see #1 in the table above.
 - `pvs`, `vgs`, `lvs` — inspect LVM physical volumes, volume groups, and logical volumes where LVM is installed and permitted.
 - `cat /proc/mdstat` or `mdadm --detail /dev/mdDEVICE` — inspect software RAID state where supported; replace `DEVICE` with a verified RAID device.
 
@@ -76,9 +76,9 @@ Do not run destructive resize, repair, activation, or resync commands on a live 
 Compare throughput, queueing, latency, utilization, and application symptoms over the same interval. High utilization does not prove which workload is waiting, and low utilization does not prove that latency is acceptable.
 
 **Three useful commands/files:**
-- `iostat -xz 1 5` — observe interval queue, await, service-time, and utilization fields; see **Key Linux storage #7**. Interpret `await` and `svctm` with knowledge of the driver and device, and prefer trends over one row.
-- `/proc/diskstats` — use matching device lines over two samples to calculate read/write operations and sectors; see **Key Linux storage #8**.
-- `/proc/pressure/io` — compare `some` and `full` stall trends for visible I/O scopes; see **Key Linux storage #9**.
+- `iostat -xz 1 5` — observe interval queue, await, service-time, and utilization fields; see #7 above. Interpret `await` and `svctm` with knowledge of the driver and device, and prefer trends over one row.
+- `/proc/diskstats` — use matching device lines over two samples to calculate read/write operations and sectors; see #8 above.
+- `/proc/pressure/io` — compare `some` and `full` stall trends for visible I/O scopes; see #9 above.
 
 Add process and service I/O attribution with tools such as `pidstat -d -t 1 5` or `iotop` where permitted. Samples can miss short bursts or be affected by buffering and the kernel page cache. Correlate with application latency, queue lengths, logs, and storage-service metrics rather than treating a single device percentage as a cause.
 
