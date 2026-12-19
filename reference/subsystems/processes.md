@@ -1,100 +1,51 @@
 # Linux Processes and IPC: Field Notes
 
-Notes on running processes and threads, their lifecycle, communication, and resource limits. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; tools and visibility vary.
+An orientation to how programs run as processes and threads, carry credentials, communicate, and are grouped under resource controls. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; tools and namespace visibility vary.
 
-A process is a running program with its own address space and resources. Its threads share many of those resources and are scheduled individually. Processes use signals and inter-process communication (IPC), such as pipes, sockets, and shared memory, to coordinate work.
+**Core model:** A process is a running program with an address space and resources. Threads are independently scheduled execution paths that share many process resources. Services and containers commonly group related processes into a cgroup and namespaces.
 
-**Quick distinction:** A process can exist without doing useful work. Sleeping is often normal; a zombie has already exited and is waiting for its parent to collect its exit status.
+> **Scope:** `ps`, `pgrep`, and `top` are commonly supplied by procps/procps-ng; `ss` by iproute2/iproute; `ipcs` by util-linux. `pidstat` needs `sysstat`; `systemctl` and cgroup examples assume systemd and cgroup v2 where noted.
 
-> **Applicability — RHEL, Ubuntu, SUSE, Azure Linux:** Process concepts and `/proc` interfaces are shared. `ps`, `pgrep`, and `top` are commonly supplied by procps/procps-ng; `ss` by iproute2/iproute; and `ipcs` by util-linux. `pidstat` needs `sysstat`; `strace` is optional. Package names and availability vary. `systemctl` examples require systemd-managed services; cgroup files below assume cgroup v2. Permissions, `/proc` mount options, PID/IPC/network namespaces, and tracing policy can restrict what you see.
+## Process layers at a glance
 
-## Key Linux process commands and files
-
-| # | Command or file | What it shows |
+| Layer | What it describes | Useful starting point |
 |---|---|---|
-| 1 | `ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` | Process owners, IDs, parents, thread counts, states, and elapsed time in a process tree. |
-| 2 | `pgrep -a -u "$(id -u)"` | Processes owned by your effective user, including command lines; arguments may contain secrets. |
-| 3 | `top` | Live process activity. Press `H` to show individual threads; CPU use alone does not show progress. |
-| 4 | `/proc/PID/status` | Identity, state, thread count, memory summary, and signal masks for one process. |
-| 5 | `/proc/PID/fd/` | Open file descriptors, including files, pipes, and sockets; access may require additional privileges. |
-| 6 | `kill -l` | Available signal names and numbers; listing them does not send a signal. |
-| 7 | `ss -xap` | Unix-domain sockets and, where permitted, the processes using them. |
-| 8 | `ipcs -a` | System V shared-memory segments, message queues, and semaphore sets in the current IPC namespace. |
-| 9 | `/proc/PID/limits` | A process's soft and hard resource limits, including open files and process-count limits. |
-| 10 | `systemctl show UNIT -p MainPID -p TasksCurrent -p TasksMax -p ControlGroup` | A service's main PID, task count, configured task limit, and cgroup path. |
+| Process tree | Ownership, parentage, state, elapsed time | `ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` |
+| Threads and execution | Per-thread IDs and state within a process | `ps -L -p PID -o pid,tid,stat,pcpu,comm` |
+| Credentials and limits | IDs, groups, signals, and per-process limits | `/proc/PID/status`, `/proc/PID/limits` |
+| IPC | Pipes, sockets, shared memory, and queues | `/proc/PID/fd/`, `ss -xap`, `ipcs -a` |
+| Service and workload scope | Service ownership and cgroup resource boundaries | `systemctl show UNIT -p MainPID -p ControlGroup -p TasksCurrent -p TasksMax` |
 
-Replace `PID` with a current numeric process ID and `UNIT` with the actual service name, such as `example.service`. Use the tree in #1 in the table above or the service's `MainPID` to identify a target. PIDs can disappear or be reused: verify the owner, command, and start time before acting.
+## 1. Process, thread, and lifecycle
 
-## From running programs to lifecycle and communication
+`ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` gives a process-tree snapshot. A process can create children, replace its program, and exit; its parent normally collects its exit status. A thread is scheduled independently but shares many resources with other threads in its process.
 
-### 1. Processes, threads, and parentage
+Common task states include runnable/running (`R`), interruptible sleep (`S`), uninterruptible sleep (`D`), stopped (`T`), and zombie (`Z`). A zombie has exited; its process entry remains until the parent collects the exit status. State is a point-in-time property, not a measure of application progress.
 
-Ownership and parentage help distinguish an application's workers from unrelated programs. A process can create children with `fork()` or related interfaces, replace its program with `execve()`, and collect child exit status with `wait()` or related calls. Threads share a process but have individual thread IDs.
+## 2. Runtime identity and limits
 
-**Three useful commands/files:**
-- `ps -eo user,pid,ppid,nlwp,stat,etime,comm --forest` — map users, parents, and workers; see #1 in the table above.
-- `ps -L -p PID -o pid,tid,psr,stat,pcpu,comm` — show a process's threads and their last CPU; `%CPU` is a lifetime average, not an interval sample.
-- `/proc/PID/exe` and `/proc/PID/cmdline` — identify the executable and its NUL-separated arguments; arguments are not trustworthy proof of identity and can expose secrets.
+`/proc/PID/status` includes UID/GID values, supplementary groups, thread count, signal masks, capabilities, and other process fields. These runtime credentials can differ from the account name or shell that launched the process. See [Security and Isolation](./security.md) for how identity and policy affect access.
 
-The tree is a snapshot, not a lifecycle history. A parent-child relationship also does not necessarily define a service boundary; a service's cgroup is usually the better scope for its workers.
+`/proc/PID/limits` reports per-process soft and hard limits such as open files. Services may also have cgroup limits. `systemctl show UNIT -p MainPID -p ControlGroup -p TasksCurrent -p TasksMax` connects a systemd unit to its main process and task scope. On cgroup v2, `pids.current`, `pids.max`, and `pids.events` describe task counts and limit events; the pids controller counts threads as tasks. A service can therefore hit its task limit with relatively few processes but many threads, preventing it from creating new workers even when the host has capacity.
 
-### 2. Process state and activity
+## 3. Inter-process communication
 
-State shows whether a task can run, is waiting, is stopped, or has exited. Common `ps` states include `R` (running or runnable), `S` (interruptible sleep), `D` (uninterruptible sleep, often I/O), `T` (stopped), and `Z` (zombie). Repeated observations and application progress help distinguish a normal wait from a fault.
+Processes exchange data through several mechanisms; no single listing covers them all.
 
-**Three useful commands/files:**
-- `ps -p PID -o pid,ppid,stat,etime,wchan:32,comm` — inspect state and, when exposed, the kernel wait location.
-- `pidstat -w -t -p PID 1 5` — sample thread context switches over five one-second intervals; high counts alone do not prove a problem.
-- `timeout 10s strace -f -tt -T -e trace=process,signal -p PID` — briefly observe lifecycle and signal system calls for a process and newly created children/threads; this filter does not diagnose every kind of wait.
+- `/proc/PID/fd/` shows open descriptors, including pipes and sockets.
+- `ss -xap` shows Unix-domain sockets and process information where permitted.
+- `ipcs -a` lists System V shared-memory segments, message queues, and semaphores in the visible IPC namespace.
 
-Tracing requires permission, can perturb timing, and may expose sensitive data. This example detaches after the timeout; `timeout` normally reports status 124 when its deadline expires. A zombie cannot be fixed by sending it another signal: investigate why its parent is not reaping it. For runnable work and CPU contention, continue with [CPU and scheduling](./cpu.md).
+`ipcs` does not list POSIX IPC objects. Named POSIX shared memory is commonly exposed under `/dev/shm`; POSIX message queues under `/dev/mqueue` when that filesystem is mounted. IPC visibility depends on namespaces and permissions.
 
-### 3. Signals and shutdown
+## 4. Service boundaries
 
-Signals request an action; they do not all terminate a process, and successful delivery does not prove that shutdown completed. Prefer the application's shutdown interface or the service manager for managed services so supervision and dependent work are handled consistently.
+A process tree does not necessarily match a service boundary. systemd units, container runtimes, and orchestrators group and supervise workloads; cgroups account and limit resources, while namespaces provide separate views of selected resources. A service may have worker processes and threads beyond its main PID.
 
-**Three useful commands/files:**
-- `kill -l` — list signal names; see #6 above. Prefer names over numeric signal values.
-- `/proc/PID/status` — inspect `SigPnd`, `ShdPnd`, `SigBlk`, `SigIgn`, and `SigCgt` for pending, blocked, ignored, or caught signals; see #4 above.
-- `kill -TERM -- PID` — **state-changing:** request termination of one verified process you own or are authorized to manage; allow cleanup time and confirm the application has stopped.
+For scheduling, continue to [CPU and scheduling](./cpu.md); for resident memory and cgroup memory, see [Memory management](./memory.md). Process and service views are complementary, not interchangeable.
 
-Recheck the target's owner, command, and start time immediately before signaling; lookup and signaling still have a PID-reuse race. Avoid broad name-based termination. `SIGKILL` cannot be caught and prevents application cleanup; it is a last resort, not a normal shutdown method. Tasks in uninterruptible sleep may not exit until the wait completes. See [Boot and services](../domains/boot.md) for service supervision.
+## References and related topics
 
-### 4. Inter-process communication
+For deeper detail: `man ps`, `man pgrep`, `man proc_pid_status`, `man proc_pid_limits`, `man 7 signal`, `man 2 wait`, `man 7 pipe`, `man 7 unix`, `man ipcs`, `man systemd.resource-control`; kernel documentation for [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
-Identify the communication mechanism before choosing a tool. Pipes connect byte streams, sockets connect endpoints, and shared memory lets processes access the same memory region with separate synchronization. No single IPC listing covers all three.
-
-**Three useful commands/files:**
-- `ls -l /proc/PID/fd/` — find file descriptors such as `pipe:[inode]` and `socket:[inode]`; see #5 above. Matching pipe inode numbers can help identify peers.
-- `ss -xap` — inspect Unix-domain socket endpoints and permitted process details; see #7 above. Use `ss -tunap` for TCP/UDP endpoints.
-- `ipcs -a` — list System V IPC objects and owners; see #8 above. An allocated object is not proof of active communication or a leak.
-
-`ipcs` does not list POSIX IPC objects. Named POSIX shared memory is normally exposed under `/dev/shm`; POSIX message queues are visible under `/dev/mqueue` when the mqueue filesystem is mounted. These views are namespace-dependent. For network sockets and routing, continue with [Networking](./networking.md).
-
-### 5. Task and file limits
-
-Available host resources do not guarantee that one workload can grow. Per-process limits and service/container controls can prevent new threads, processes, or descriptors even while the machine appears lightly loaded.
-
-**Three useful commands/files:**
-- `/proc/PID/limits` — inspect `Max processes` and `Max open files`; see #9 above. The Linux process-count limit is accounted per real user ID and counts threads, with privilege exceptions.
-- `systemctl show UNIT -p MainPID -p TasksCurrent -p TasksMax -p ControlGroup` — inspect a managed service's task scope and configured limit; see #10 above.
-- `/proc/PID/cgroup` and its cgroup v2 `pids.current`, `pids.max`, and `pids.events` — locate the workload's cgroup, compare task count with its ceiling, and check whether limit hits accumulate.
-
-Resolve the cgroup path against the cgroup mount visible in your environment; a typical host mount is `/sys/fs/cgroup`. Ancestor cgroups can impose tighter task limits. `pids.max` counts tasks, including threads, rather than only process leaders. A failed creation attempt can also involve memory or system-wide limits, so correlate the application's error with [Memory management](./memory.md) and relevant logs.
-
-## Clarity for Business and Leadership
-
-- **Which service owns the work?** Use [process ownership and parentage](#1-processes-threads-and-parentage), then check the service's cgroup and map it to an owner. A process tree alone does not define the whole service.
-- **Is the service making progress?** Review [process state and activity](#2-process-state-and-activity) over time alongside service health, errors, and application-level progress. A running or sleeping process alone does not answer this.
-- **What is the risk of a restart?** Identify the service's dependencies and shutdown behavior, then review [signals and shutdown](#3-signals-and-shutdown). Application state, recovery time, and affected users require service-specific evidence before acting.
-
-## Automation and references
-
-- **History and attribution:** bounded `pidstat` samples and ongoing per-user or per-service metrics for task counts, restarts, descriptor usage, and activity. A `ps` snapshot cannot account for every short-lived process.
-- **Alerts:** sustained zombie growth, task-limit events, or unexpected exits are most useful in context with service health, application errors, and affected services. Sleeping processes and large thread counts are not inherently faults.
-- **Lifecycle configuration:** systemd or container/orchestrator settings for restart policy, graceful stop timeouts, `TasksMax`, and `LimitNOFILE` where applicable. Avoid periodic kill scripts or raising limits without understanding growth.
-- **Sensitive captures:** accounting, audit, and tracing need defined retention and access controls. Process arguments and trace output can contain credentials or customer data.
-
-**Key references:** `man ps`, `man pgrep`, `man proc_pid_status`, `man proc_pid_limits`, `man 7 signal`, `man 2 wait`, `man 7 pipe`, `man 7 unix`, `man ipcs`, `man systemd.resource-control`; the [kernel cgroup v2 documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html).
-
-Related topics: [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [CPU and scheduling](./cpu.md), [Memory management](./memory.md), [Security and Isolation](./security.md), [Networking](./networking.md), [Boot and Services](../domains/boot.md), [Linux System Map](../Linux%20System%20Map.md).
