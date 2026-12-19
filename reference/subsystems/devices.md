@@ -8,7 +8,7 @@ The kernel represents devices and connects them to drivers that know how to oper
 
 > **Applicability — RHEL, Ubuntu, SUSE, Azure Linux:** The kernel device model, sysfs, and `/dev` are shared concepts. `lspci` comes from pciutils, `lsusb` from usbutils, and `lsblk` from util-linux; packages and availability vary. `udevadm` and `journalctl` examples assume systemd/udev and journal access. Containers may expose only selected devices and sysfs information. Some details require elevated privileges, and PCI or USB tools are useful only when the corresponding bus is present.
 
-## Top 10 Linux device commands and files
+## Key Linux device commands and files
 
 | # | Command or file | What it shows |
 |---|---|---|
@@ -32,9 +32,9 @@ Replace `DEVICE` with a verified device node such as `/dev/sda` and `MODULE` wit
 The device's bus and function determine where it appears. PCI and USB listings describe different discovery paths, while block-device names show the storage devices the kernel has exposed.
 
 **Three useful commands/files:**
-- `lspci -nnk` — inventory PCI devices and their drivers; see **Top 10 #1**. Numeric IDs help distinguish models even when names are missing.
-- `lsusb -t` — inspect USB device/interface topology and bound drivers; see **Top 10 #2**.
-- `lsblk -o NAME,PATH,TYPE,SIZE,MODEL,TRAN` — inspect visible disks and other block devices; see **Top 10 #3**. Virtual or layered devices may not report a model or transport.
+- `lspci -nnk` — inventory PCI devices and their drivers; see **Key Linux device #1**. Numeric IDs help distinguish models even when names are missing.
+- `lsusb -t` — inspect USB device/interface topology and bound drivers; see **Key Linux device #2**.
+- `lsblk -o NAME,PATH,TYPE,SIZE,MODEL,TRAN` — inspect visible disks and other block devices; see **Key Linux device #3**. Virtual or layered devices may not report a model or transport.
 
 An empty bus listing is not necessarily a fault: the system, VM, or container may not expose that bus. For filesystems and mount capacity, continue with [Storage and I/O](./storage.md).
 
@@ -43,9 +43,9 @@ An empty bus listing is not necessarily a fault: the system, VM, or container ma
 Sysfs describes kernel devices and their relationships; `/dev` contains device nodes that applications can open. Udev normally processes kernel events and maintains device properties and stable links, but not every sysfs device has a corresponding node.
 
 **Three useful commands/files:**
-- `ls -l /sys/class/block/` — follow class links to block devices in the kernel device tree; see **Top 10 #4**. Other classes include `net` and `tty`.
-- `ls -l /dev/disk/by-id/` — inspect persistent-style disk links when provided by udev; see **Top 10 #5**. Availability depends on device properties and environment.
-- `udevadm info --query=property --name=DEVICE` — inspect properties for the identified node; see **Top 10 #6**.
+- `ls -l /sys/class/block/` — follow class links to block devices in the kernel device tree; see **Key Linux device #4**. Other classes include `net` and `tty`.
+- `ls -l /dev/disk/by-id/` — inspect persistent-style disk links when provided by udev; see **Key Linux device #5**. Availability depends on device properties and environment.
+- `udevadm info --query=property --name=DEVICE` — inspect properties for the identified node; see **Key Linux device #6**.
 
 Major and minor numbers on a device node identify its kernel device interface; permissions and isolation also determine whether an application can open it. Names such as `/dev/sda` can change after discovery or reboot; check stable identifiers before configuring persistent references.
 
@@ -54,9 +54,9 @@ Major and minor numbers on a device node identify its kernel device interface; p
 A kernel driver binds to a device or interface it supports. It may be built into the kernel or provided as a loadable module. A listed candidate module is not proof that it is currently bound or operating correctly.
 
 **Three useful commands/files:**
-- `lspci -nnk` — for PCI devices, compare `Kernel driver in use` with any `Kernel modules` candidates; see **Top 10 #1**.
-- `lsmod` — check loaded modules; see **Top 10 #7**. Absence does not rule out a built-in driver.
-- `modinfo MODULE` — inspect available module metadata and parameters; see **Top 10 #8**. A missing result may mean the module or its metadata is unavailable for the running kernel.
+- `lspci -nnk` — for PCI devices, compare `Kernel driver in use` with any `Kernel modules` candidates; see **Key Linux device #1**.
+- `lsmod` — check loaded modules; see **Key Linux device #7**. Absence does not rule out a built-in driver.
+- `modinfo MODULE` — inspect available module metadata and parameters; see **Key Linux device #8**. A missing result may mean the module or its metadata is unavailable for the running kernel.
 
 For another device class, follow the device's sysfs `device/driver` link where present. Avoid loading, unloading, binding, or unbinding drivers on a production system without understanding the impact and recovery path.
 
@@ -65,9 +65,9 @@ For another device class, follow the device's sysfs `device/driver` link where p
 Compare inventory, device events, and kernel messages around the time of the issue. A missing node can result from absent hardware, driver binding, udev processing, permissions, or container/device passthrough configuration.
 
 **Three useful commands/files:**
-- `journalctl -k -b` — look for device, driver, firmware, or I/O messages; see **Top 10 #9**. Messages may be absent due to permissions or retention.
-- `udevadm monitor --kernel --udev --property` — observe kernel and udev events during an authorized device change; see **Top 10 #10**. Stop with Ctrl+C; it only observes events while running.
-- `udevadm info --query=property --name=DEVICE` — compare the node's identity and properties with the expected device; see **Top 10 #6**.
+- `journalctl -k -b` — look for device, driver, firmware, or I/O messages; see **Key Linux device #9**. Messages may be absent due to permissions or retention.
+- `udevadm monitor --kernel --udev --property` — observe kernel and udev events during an authorized device change; see **Key Linux device #10**. Stop with Ctrl+C; it only observes events while running.
+- `udevadm info --query=property --name=DEVICE` — compare the node's identity and properties with the expected device; see **Key Linux device #6**.
 
 Correlate timestamps, identifiers, and application errors before attributing a fault to a driver. Do not unplug, rescan, reset, or alter a device merely to produce an event; those actions can interrupt workloads.
 
