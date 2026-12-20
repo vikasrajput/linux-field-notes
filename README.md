@@ -6,7 +6,7 @@ The scope includes Azure-only deployments, Azure with on-premises infrastructure
 
 ## Start here
 
-The [Linux System Map](reference/Linux%20System%20Map.md) is the entry point to the current reference notes. It links to guides covering core subsystems and administration domains, including configuration, observability, and reliability.
+The [Linux System Map](reference/Linux-System-Map.md) is the entry point to the current reference notes. It links to guides covering core subsystems and administration domains, including configuration, observability, and reliability.
 
 ## Direction and planned coverage
 
