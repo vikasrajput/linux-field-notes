@@ -8,7 +8,8 @@ url: https://vikasrajput.github.io
 baseurl: /linux-field-notes
 permalink: /:title/
 
-theme: jekyll-theme-minimal
+remote_theme: cotes2020/jekyll-theme-chirpy
+timezone: Australia/Melbourne
 
 kramdown:
   input: GFM
@@ -20,6 +21,7 @@ sass:
   style: :expanded
 
 plugins:
+  - jekyll-remote-theme
   - jekyll-optional-front-matter
   - jekyll-relative-links
   - jekyll-seo-tag

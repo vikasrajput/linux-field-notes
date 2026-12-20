@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: page
 title: Linux Field Notes
 description: Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments.
 ---
