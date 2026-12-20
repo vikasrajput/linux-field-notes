@@ -27,9 +27,17 @@ plugins:
   - jekyll-sitemap
   - jekyll-feed
 
+defaults:
+  - scope:
+      path: reference
+      type: pages
+    values:
+      layout: reference
+
 exclude:
   - Gemfile
   - Gemfile.lock
   - LICENSE
   - README.md
   - CNAME
+  - tests

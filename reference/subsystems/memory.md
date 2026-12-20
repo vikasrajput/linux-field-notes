@@ -44,4 +44,4 @@ In cgroup v2, `memory.current` is current usage, `memory.high` is a reclaim/thro
 
 For deeper detail: `man free`, `man vmstat`, `man proc_meminfo`, `man proc_pid_smaps`, `man swapon`, `man systemd.resource-control`; kernel documentation for [PSI](https://docs.kernel.org/accounting/psi.html) and [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
-Related topics: [CPU and scheduling](./cpu.md), [Processes and IPC](./processes.md), [Storage and I/O](./storage.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [CPU and scheduling](./cpu.md), [Processes and IPC](./processes.md), [Storage and I/O](./storage.md), [Linux System Map](../Linux-System-Map.md).

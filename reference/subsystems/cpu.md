@@ -50,4 +50,4 @@ Profiling may require privileges, kernel support, and symbols, and it adds overh
 
 For deeper detail: `man lscpu`, `man nproc`, `man mpstat`, `man pidstat`, `man proc_stat`, `man sched`, `man perf`, `man systemd.resource-control`; kernel documentation for the [scheduler](https://docs.kernel.org/scheduler/index.html) and [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
-Related topics: [Processes and IPC](./processes.md), [Memory management](./memory.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [Processes and IPC](./processes.md), [Memory management](./memory.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux-System-Map.md).

@@ -8,11 +8,11 @@ The scope includes Azure-only deployments, Azure with on-premises infrastructure
 
 The [Linux System Map](reference/Linux-System-Map.md) is the entry point to the current reference notes. It links to guides covering core subsystems and administration domains, including configuration, observability, and reliability.
 
-The published notes are a subsite at [vikasrajput.github.io/linux-field-notes/](https://vikasrajput.github.io/linux-field-notes/). The Jekyll `baseurl` in `_config.yml` must match that path. Reference links use Markdown source paths so GitHub displays them correctly; Jekyll converts them to the published page URLs.
+The published notes are a subsite at [vikasrajput.github.io/linux-field-notes/](https://vikasrajput.github.io/linux-field-notes/). The Jekyll `baseurl` in `_config.yml` must match that path. Reference links use Markdown source paths so GitHub displays them correctly; Jekyll converts them to the published page URLs. Reference pages inherit the Chirpy layout from the defaults in `_config.yml` and keep their headings in Markdown.
 
 ## Build and deployment
 
-The site uses the Chirpy 7.6.0 theme with Jekyll. Install the pinned dependencies with `bundle install`, then build locally with `JEKYLL_ENV=production bundle exec jekyll build`. GitHub Pages deploys through `.github/workflows/pages.yml`; set the repository's Pages source to **GitHub Actions**.
+The site uses the Chirpy 7.6.0 theme with Jekyll. Install the pinned dependencies with `bundle install`, then build locally with `JEKYLL_ENV=production bundle exec jekyll build` and check reference pages with `python3 tests/check_site.py`. GitHub Pages deploys through `.github/workflows/pages.yml`; set the repository's Pages source to **GitHub Actions**.
 
 ## Direction and planned coverage
 

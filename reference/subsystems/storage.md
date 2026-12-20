@@ -54,4 +54,4 @@ An ordinary buffered `write(2)` can return after data reaches the kernel's page 
 
 For deeper detail: `man lsblk`, `man findmnt`, `man df`, `man du`, `man blkid`, `man iostat`, `man 2 fsync`, `man 2 fdatasync`, `man proc_mounts`, `man proc_diskstats`; kernel documentation for [I/O statistics](https://docs.kernel.org/admin-guide/iostats.html), [writeback cache control](https://docs.kernel.org/block/writeback_cache_control.html), and [PSI](https://docs.kernel.org/accounting/psi.html).
 
-Related topics: [Devices and Drivers](./devices.md), [Memory management](./memory.md), [Processes and IPC](./processes.md), [Reliability and Data Protection](../domains/reliability.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [Devices and Drivers](./devices.md), [Memory management](./memory.md), [Processes and IPC](./processes.md), [Reliability and Data Protection](../domains/reliability.md), [Linux System Map](../Linux-System-Map.md).

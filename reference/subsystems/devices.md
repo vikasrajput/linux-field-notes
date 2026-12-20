@@ -44,4 +44,4 @@ Event streams and logs may include serial numbers or other identifying details. 
 
 For deeper detail: `man lspci`, `man lsusb`, `man lsblk`, `man udevadm`, `man modinfo`, `man 5 sysfs`, `man 7 udev`; the [kernel device model documentation](https://docs.kernel.org/driver-api/driver-model/index.html).
 
-Related topics: [Storage and I/O](./storage.md), [Networking](./networking.md), [Security and Isolation](./security.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [Storage and I/O](./storage.md), [Networking](./networking.md), [Security and Isolation](./security.md), [Linux System Map](../Linux-System-Map.md).

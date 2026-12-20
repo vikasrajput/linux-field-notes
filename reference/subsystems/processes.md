@@ -48,4 +48,4 @@ For scheduling, continue to [CPU and scheduling](./cpu.md); for resident memory 
 
 For deeper detail: `man ps`, `man pgrep`, `man proc_pid_status`, `man proc_pid_limits`, `man 7 signal`, `man 2 wait`, `man 7 pipe`, `man 7 unix`, `man ipcs`, `man systemd.resource-control`; kernel documentation for [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
 
-Related topics: [CPU and scheduling](./cpu.md), [Memory management](./memory.md), [Security and Isolation](./security.md), [Networking](./networking.md), [Boot and Services](../domains/boot.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [CPU and scheduling](./cpu.md), [Memory management](./memory.md), [Security and Isolation](./security.md), [Networking](./networking.md), [Boot and Services](../domains/boot.md), [Linux System Map](../Linux-System-Map.md).

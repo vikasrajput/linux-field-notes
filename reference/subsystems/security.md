@@ -116,4 +116,4 @@ These are **host-level** controls. Applications may make separate authorization 
 
 For deeper detail: `man passwd`, `man group`, `man nsswitch.conf`, `man id`, `man getent`, `man proc_pid_status`, `man getfacl`, `man capabilities`, `man getcap`, `man lsns`, `man systemd.exec`; kernel documentation for [namespaces](https://docs.kernel.org/admin-guide/namespaces/index.html), [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html), and [Linux Security Modules](https://docs.kernel.org/admin-guide/LSM/index.html).
 
-Related topics: [Identity and Access Management](../domains/identity.md), [Processes and IPC](./processes.md), [Devices and Drivers](./devices.md), [Networking](./networking.md), [Storage and I/O](./storage.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [Identity and Access Management](../domains/identity.md), [Processes and IPC](./processes.md), [Devices and Drivers](./devices.md), [Networking](./networking.md), [Storage and I/O](./storage.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux-System-Map.md).

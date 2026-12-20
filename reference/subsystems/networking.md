@@ -50,4 +50,4 @@ Cloud security rules, routes, gateways, proxies, and on-premises firewalls sit o
 
 For deeper detail: `man ip`, `man ip-route`, `man ip-rule`, `man ss`, `man getent`, `man resolvectl`, `man nft`, `man ethtool`, `man tc`; kernel documentation for [networking](https://docs.kernel.org/networking/).
 
-Related topics: [Devices and Drivers](./devices.md), [Processes and IPC](./processes.md), [Security and Isolation](./security.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux%20System%20Map.md).
+Related topics: [Devices and Drivers](./devices.md), [Processes and IPC](./processes.md), [Security and Isolation](./security.md), [Observability and Operations](../domains/observability.md), [Linux System Map](../Linux-System-Map.md).

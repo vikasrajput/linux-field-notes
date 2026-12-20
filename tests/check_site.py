@@ -1,0 +1,64 @@
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.has_html = False
+        self.headings = 0
+        self.stylesheets = []
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "html":
+            self.has_html = True
+        elif tag == "h1":
+            self.headings += 1
+        elif tag == "link" and attrs.get("rel") == "stylesheet":
+            self.stylesheets.append(attrs.get("href"))
+        elif tag == "a" and attrs.get("href"):
+            self.links.append(attrs["href"])
+
+
+site = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
+baseurl = "/linux-field-notes/"
+errors = []
+sources = sorted(Path("reference").rglob("*.md"))
+if not sources:
+    errors.append("No reference sources found")
+
+for source in sources:
+    output = site / source.with_suffix("") / "index.html"
+    if not output.is_file():
+        errors.append(f"{source}: missing generated page")
+        continue
+
+    page = Page()
+    page.feed(output.read_text(encoding="utf-8"))
+    if not page.has_html or baseurl + "assets/css/jekyll-theme-chirpy.css" not in page.stylesheets:
+        errors.append(f"{source}: missing Chirpy layout or stylesheet")
+    if page.headings != 1:
+        errors.append(f"{source}: expected one h1, found {page.headings}")
+
+    for link in page.links:
+        path = unquote(urlsplit(link).path)
+        if path.startswith(baseurl):
+            target = site / path.removeprefix(baseurl)
+            if path.endswith("/"):
+                target /= "index.html"
+            if not target.is_file():
+                errors.append(f"{source}: broken link {link}")
+
+for asset in ("assets/css/jekyll-theme-chirpy.css", "assets/js/dist/page.min.js"):
+    if not (site / asset).is_file():
+        errors.append(f"Missing generated asset: {asset}")
+
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+
+print(f"Verified {len(sources)} reference pages and their internal links")
