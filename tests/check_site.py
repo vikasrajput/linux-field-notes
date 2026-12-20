@@ -61,6 +61,23 @@ for source in [Path("index.md"), *sources]:
         if "https://vikasrajput.github.io" + path not in page.links:
             errors.append(f"{source}: missing portfolio link {path}")
 
+    navigation_paths = ("/", "/about/", "/utility/", "/presentation/")
+    navigation_positions = [
+        page.links.index("https://vikasrajput.github.io" + path)
+        for path in navigation_paths
+        if "https://vikasrajput.github.io" + path in page.links
+    ]
+    if navigation_positions != sorted(navigation_positions):
+        errors.append(f"{source}: portfolio navigation is out of order")
+
+    for link in (
+        "https://github.com/vikasrajput",
+        "https://www.linkedin.com/in/rajputsvikas",
+        baseurl + "feed.xml",
+    ):
+        if link not in page.links:
+            errors.append(f"{source}: missing sidebar link {link}")
+
     for link in page.links:
         path = unquote(urlsplit(link).path)
         if path.startswith(baseurl):
