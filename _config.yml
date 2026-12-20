@@ -5,7 +5,7 @@ lang: en-US
 description: Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments.
 
 url: https://vikasrajput.github.io
-baseurl: /azure-linux-fieldnotes
+baseurl: /linux-field-notes
 permalink: /:title/
 
 theme: jekyll-theme-minimal

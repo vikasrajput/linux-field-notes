@@ -8,4 +8,4 @@ description: Practical field notes for understanding Linux and operating Linux e
 
 Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments. The notes connect system-level knowledge to workload outcomes and repeatable estate management.
 
-Start with the [Linux System Map]({{ '/reference/Linux-System-Map.html' | relative_url }}) for an overview of the current reference notes.
+Start with the [Linux System Map](reference/Linux-System-Map.md) for an overview of the current reference notes.
