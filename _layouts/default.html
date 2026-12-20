@@ -1,15 +1,37 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: "en-US" }}">
+<html lang="{{ page.lang | default: site.lang | default: 'en' | escape }}">
   <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% seo %}
-    <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
   </head>
   <body>
-    <div class="container-lg px-3 my-5 markdown-body">
+    <div class="wrapper-masthead">
+      <div class="container">
+        <header class="masthead">
+          <div class="site-info">
+            <p class="site-name"><a href="{{ '/' | relative_url }}">{{ site.name | escape }}</a></p>
+            <p class="site-description">{{ site.tagline | escape }}</p>
+          </div>
+          <nav aria-label="Main navigation">
+            <a href="{{ '/reference/Linux-System-Map.html' | relative_url }}">Linux System Map</a>
+          </nav>
+        </header>
+      </div>
+    </div>
+
+    <main id="main" class="container">
       {{ content }}
+    </main>
+
+    <div class="wrapper-footer">
+      <div class="container">
+        <footer>
+          {{ site.name | escape }}
+        </footer>
+      </div>
     </div>
   </body>
 </html>

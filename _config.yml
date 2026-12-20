@@ -1,3 +1,34 @@
+name: Linux Field Notes
+title: Linux Field Notes
+tagline: Practical Linux operations across cloud and hybrid environments
+lang: en-US
+description: Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments.
+
+url: https://vikasrajput.github.io
+baseurl: /azure-linux-fieldnotes
+permalink: /:title/
+
+theme: jekyll-theme-minimal
+
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+
+sass:
+  style: :expanded
+
 plugins:
   - jekyll-optional-front-matter
   - jekyll-relative-links
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - LICENSE
+  - README.md
+  - CNAME
