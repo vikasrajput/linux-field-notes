@@ -1,4 +1,4 @@
-# azure-linux-fieldnotes
+# Linux Field Notes
 
 Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments. The notes start with Linux reference material and expand into the business-critical decisions behind cost, resilience, and operational excellence.
 
