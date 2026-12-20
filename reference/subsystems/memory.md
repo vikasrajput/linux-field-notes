@@ -1,3 +1,7 @@
+---
+title: "Linux Memory Management: Field Notes"
+---
+
 # Linux Memory Management: Field Notes
 
 An orientation to physical memory, process mappings, reclaim, swap, pressure, and workload limits. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; kernel and cgroup versions vary.

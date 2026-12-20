@@ -1,3 +1,7 @@
+---
+title: "Observability and Operations"
+---
+
 # Observability and Operations
 
 **Scope:** Logs, metrics, tracing, auditing, alerting, operational runbooks, and incident response across Linux subsystems.

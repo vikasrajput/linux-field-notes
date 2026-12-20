@@ -1,3 +1,7 @@
+---
+title: "Linux System Map: Subsystems and Knowledge Domains"
+---
+
 # Linux System Map: Subsystems and Knowledge Domains
 
 Explore core Linux subsystems and related operating-system domains, from CPU and memory to identity, software management, and reliability. This overview shows how they fit together and links to focused, command-led guides.

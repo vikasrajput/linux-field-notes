@@ -1,3 +1,7 @@
+---
+title: "Linux Devices and Drivers: Field Notes"
+---
+
 # Linux Devices and Drivers: Field Notes
 
 An orientation to how devices are discovered, represented by the kernel, connected to drivers, and exposed to applications. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; hardware, virtual devices, and optional tools vary.

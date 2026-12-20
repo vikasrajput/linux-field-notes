@@ -1,3 +1,7 @@
+---
+title: "System Configuration and Automation"
+---
+
 # System Configuration and Automation
 
 **Scope:** Host configuration, provisioning, configuration management, infrastructure as code, and repeatable system operations.

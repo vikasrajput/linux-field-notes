@@ -11,17 +11,29 @@ class Page(HTMLParser):
         self.headings = 0
         self.stylesheets = []
         self.links = []
+        self.in_title = False
+        self.title = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "html":
             self.has_html = True
+        elif tag == "title":
+            self.in_title = True
         elif tag == "h1":
             self.headings += 1
         elif tag == "link" and attrs.get("rel") == "stylesheet":
             self.stylesheets.append(attrs.get("href"))
         elif tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
 
 
 site = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
@@ -31,8 +43,8 @@ sources = sorted(Path("reference").rglob("*.md"))
 if not sources:
     errors.append("No reference sources found")
 
-for source in sources:
-    output = site / source.with_suffix("") / "index.html"
+for source in [Path("index.md"), *sources]:
+    output = site / "index.html" if source == Path("index.md") else site / source.with_suffix("") / "index.html"
     if not output.is_file():
         errors.append(f"{source}: missing generated page")
         continue
@@ -43,6 +55,11 @@ for source in sources:
         errors.append(f"{source}: missing Chirpy layout or stylesheet")
     if page.headings != 1:
         errors.append(f"{source}: expected one h1, found {page.headings}")
+    if not page.title.strip().split("|")[0].strip():
+        errors.append(f"{source}: missing page title")
+    for path in ("/", "/presentation/", "/utility/", "/about/"):
+        if "https://vikasrajput.github.io" + path not in page.links:
+            errors.append(f"{source}: missing portfolio link {path}")
 
     for link in page.links:
         path = unquote(urlsplit(link).path)

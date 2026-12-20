@@ -1,3 +1,7 @@
+---
+title: "Software and Package Management"
+---
+
 # Software and Package Management
 
 **Scope:** Installed applications, package databases, repositories, dependencies, updates, and application software lifecycle.

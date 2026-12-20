@@ -1,0 +1,41 @@
+<aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end">
+  <header class="profile-wrapper">
+    <a href="{{ site.url }}/" id="avatar" class="rounded-circle">
+      <img src="{{ site.portfolio.avatar }}" width="112" height="112" alt="{{ site.portfolio.name }}">
+    </a>
+    <a class="site-title d-block" href="{{ site.url }}/">{{ site.portfolio.name }}</a>
+    <p class="site-subtitle fst-italic mb-0">{{ site.portfolio.tagline }}</p>
+  </header>
+
+  <nav class="flex-column flex-grow-1 w-100 ps-0" aria-label="Portfolio navigation">
+    <ul class="nav">
+      <li class="nav-item">
+        <a href="{{ site.url }}/" class="nav-link"><i class="fa-fw fas fa-home"></i><span>HOME</span></a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ site.url }}/presentation/" class="nav-link"><i class="fa-fw fas fa-chalkboard-user"></i><span>PRESENTATIONS</span></a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ site.url }}/utility/" class="nav-link"><i class="fa-fw fas fa-toolbox"></i><span>UTILITIES</span></a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ site.url }}/about/" class="nav-link"><i class="fa-fw fas fa-user"></i><span>ABOUT</span></a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-bottom d-flex flex-wrap align-items-center w-100">
+    {% unless site.theme_mode == 'light' or site.theme_mode == 'dark' %}
+      <div class="btn-group dropup">
+        <button type="button" class="btn btn-link nav-link" aria-label="Switch Mode" id="mode-toggle" data-bs-toggle="dropdown">
+          <i class="fa-regular fa-sun" data-theme-mode="light"></i><i class="fa-regular fa-moon" data-theme-mode="dark"></i><i class="fa-solid fa-display" data-theme-mode="system"></i>
+        </button>
+        <ul class="dropdown-menu rounded-3 mb-1 p-1">
+          <li><button class="dropdown-item d-flex align-items-center" type="button" data-theme-mode="light"><i class="fa-regular fa-sun" data-theme-mode="light"></i>{{ site.data.locales[include.lang].theme.light }}</button></li>
+          <li><button class="dropdown-item d-flex align-items-center" type="button" data-theme-mode="dark"><i class="fa-regular fa-moon" data-theme-mode="dark"></i>{{ site.data.locales[include.lang].theme.dark }}</button></li>
+          <li><button class="dropdown-item d-flex align-items-center" type="button" data-theme-mode="system"><i class="fa-solid fa-display" data-theme-mode="system"></i>{{ site.data.locales[include.lang].theme.system }}</button></li>
+        </ul>
+      </div>
+    {% endunless %}
+  </div>
+</aside>

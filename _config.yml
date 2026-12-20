@@ -4,6 +4,13 @@ tagline: Practical Linux operations across cloud and hybrid environments
 lang: en-US
 description: Practical field notes for understanding Linux and operating Linux estates on Azure and across hybrid environments.
 
+portfolio:
+  name: Vikas Rajput
+  tagline: Cloud | Data & AI | Engineering Leadership
+  avatar: https://vikasrajput.github.io/images/Author.jpg
+social:
+  name: Vikas Rajput
+
 url: https://vikasrajput.github.io
 baseurl: /linux-field-notes
 permalink: /:title/

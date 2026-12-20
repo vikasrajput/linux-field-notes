@@ -1,3 +1,7 @@
+---
+title: "Linux CPU and Scheduling: Field Notes"
+---
+
 # Linux CPU and Scheduling: Field Notes
 
 An orientation to CPU capacity, scheduling, workload use, and limits. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; tools and cgroup versions vary.

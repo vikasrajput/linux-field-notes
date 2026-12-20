@@ -8,7 +8,7 @@ The scope includes Azure-only deployments, Azure with on-premises infrastructure
 
 The [Linux System Map](reference/Linux-System-Map.md) is the entry point to the current reference notes. It links to guides covering core subsystems and administration domains, including configuration, observability, and reliability.
 
-The published notes are a subsite at [vikasrajput.github.io/linux-field-notes/](https://vikasrajput.github.io/linux-field-notes/). The Jekyll `baseurl` in `_config.yml` must match that path. Reference links use Markdown source paths so GitHub displays them correctly; Jekyll converts them to the published page URLs. Reference pages inherit the Chirpy layout from the defaults in `_config.yml` and keep their headings in Markdown.
+The published notes are a subsite at [vikasrajput.github.io/linux-field-notes/](https://vikasrajput.github.io/linux-field-notes/). The Jekyll `baseurl` in `_config.yml` must match that path. The sidebar links to the main portfolio. Reference links use Markdown source paths so GitHub displays them correctly; Jekyll converts them to the published page URLs. Reference pages inherit the Chirpy layout from the defaults in `_config.yml`; keep each page's front-matter title aligned with its Markdown heading.
 
 ## Build and deployment
 

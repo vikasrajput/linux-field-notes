@@ -1,3 +1,7 @@
+---
+title: "Linux Storage and I/O: Field Notes"
+---
+
 # Linux Storage and I/O: Field Notes
 
 An orientation to how Linux storage is discovered, layered into filesystems, mounted into namespaces, and measured. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; storage stacks and tools vary.

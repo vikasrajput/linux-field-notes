@@ -1,3 +1,7 @@
+---
+title: "Boot and Services"
+---
+
 # Boot and Services
 
 **Scope:** System startup, service supervision, dependencies, scheduled work, and service-level resource configuration.

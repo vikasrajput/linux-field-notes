@@ -1,3 +1,7 @@
+---
+title: "Linux Security and Isolation: Field Notes"
+---
+
 # Linux Security and Isolation: Field Notes
 
 An orientation to the layers that shape Linux access: identities and groups, process credentials, file permissions, privilege, security policy, and isolation. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; identity providers and enabled frameworks vary.

@@ -1,3 +1,7 @@
+---
+title: "Linux Processes and IPC: Field Notes"
+---
+
 # Linux Processes and IPC: Field Notes
 
 An orientation to how programs run as processes and threads, carry credentials, communicate, and are grouped under resource controls. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; tools and namespace visibility vary.

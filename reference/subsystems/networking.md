@@ -1,3 +1,7 @@
+---
+title: "Linux Networking: Field Notes"
+---
+
 # Linux Networking: Field Notes
 
 An orientation to the network layers visible from Linux: interfaces, addresses, routing, name resolution, sockets, and traffic policy. Examples target RHEL, Ubuntu, SUSE, and Azure Linux; tools and platform layers vary.
